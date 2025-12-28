@@ -1,0 +1,75 @@
+﻿@model LiveViewModel
+
+<div class="row">
+
+    <div class="col-8">
+        <div class="matches-section">
+            <h2 class="matches-title">Aktualni rozlosovaní pro @Model.Round kolo</h2>
+
+            <div class="matches-grid">
+                <div class="grid-header">Kurt</div>
+                <div class="grid-header">Hráč A</div>
+                <div class="grid-header">Výsledek</div>
+                <div class="grid-header">Hráč B</div>
+
+                @foreach (var m in Model.RecentMatches)
+                {
+                    var isPending = m.ScoreA == null || m.ScoreB == null;
+                 
+                    <div class="grid-cell">@m.Court</div>
+                    <div class="grid-cell player-name @(m.ScoreA > m.ScoreB ? "text-danger" : "")">@m.PlayerA.Name</div>
+                    @if (isPending)
+                    {
+                        <div class="score-pending"></div>
+                    }
+                    else
+                    {
+                        <div class="grid-cell score">
+                            <span class="main-score">@m.ScoreA : @m.ScoreB</span>
+                            <div class="points">
+                                @m.Points1A:@m.Points1B @m.Points2A:@m.Points2B
+                            </div>
+                        </div>
+                    }
+                    <div class="grid-cell player-name">@m.PlayerB?.Name
+                        @if (m.Warnings.Any())
+                        {
+
+                                    @foreach (var w in m.Warnings)
+                                    {
+                                     <div style="color: darkorange;">⚠️ @w</div>
+                                    }
+                        }
+                    </div>
+                   
+                }
+            </div>
+        </div> 
+    </div>
+
+    <div class="col-4 px-12">
+        <table class="table table-sm table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>@ViewData["Player"]</th>
+                    <th>@ViewData["Points"]</th>
+                    <th>@ViewData["Score"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Players.Count; i++)
+                {
+                    <tr>
+                        <td>@(i + 1).</td>
+                        <td>@Model.Players[i].Name</td>
+                        <td>@Model.Players[i].PointsA:@Model.Players[i].PointsB</td>
+                        <td class="fw-bold text-center">@Model.Players[i].Score</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+       
+    </div>
+
+</div>

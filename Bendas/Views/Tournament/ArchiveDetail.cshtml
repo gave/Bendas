@@ -1,0 +1,38 @@
+﻿@model ArchivedTournament
+
+<h2>@Model.Name</h2>
+<p class="text-muted">
+    Archived at: @Model.ArchivedAt
+</p>
+
+<h4>Final standings</h4>
+<table class="table table-sm table-striped">
+    @foreach (var p in Model.Players
+        .OrderByDescending(p => p.Score)
+        .ThenByDescending(p => p.Buchholz))
+    {
+        <tr>
+            <td>@p.Name</td>
+            <td>@p.Score</td>
+            <td>@p.Buchholz</td>
+        </tr>
+    }
+</table>
+
+<h4>Matches</h4>
+<ul>
+    @foreach (var m in Model.Matches.OrderBy(m => m.Round))
+    {
+        <li>
+            Round @m.Round:
+            <strong>@m.PlayerA</strong> vs <strong>@m.PlayerB</strong>
+            — @m.ScoreA : @m.ScoreB
+        </li>
+    }
+</ul>
+
+<a class="btn btn-outline-success"
+   asp-action="ExportArchiveCsv"
+   asp-route-id="@Model.Id">
+    📄 Export CSV
+</a>

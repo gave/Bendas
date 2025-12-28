@@ -1,0 +1,96 @@
+﻿@model TournamentViewModel
+@{
+    ViewData["Title"] = "Standings";
+}
+
+<h2 class="mb-3">Standings</h2>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Player</th>
+            <th>Score</th>
+            <th>Buchholz</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.Players.Count; i++)
+        {
+            <tr>
+                <td>@(i + 1)</td>
+                <td>@Model.Players[i].Name</td>
+                <td><strong>@Model.Players[i].Score</strong></td>
+                <td>@Model.Players[i].Buchholz</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary"
+                       asp-action="EditPlayer"
+                       asp-route-id="@Model.Players[i].Id">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+
+                    <a class="btn btn-sm btn-outline-secondary"
+                       asp-action="SetPoints"
+                       asp-route-id="@Model.Players[i].Id">
+                        <i class="bi bi-calculator"></i>
+                    </a>
+
+                    <form asp-action="DeletePlayer" asp-route-id="@Model.Players[i].Id"
+                          method="post"
+                          onsubmit="return confirm('Delete player?');"
+                          class="d-inline">
+                        @Html.AntiForgeryToken()
+
+                        <button class="btn btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<div class="d-flex gap-2 align-items-end mt-4">
+    <form asp-action="SetCourts" method="post" >
+        @Html.AntiForgeryToken()
+            <input type="number"
+                   class="form-control mb-1"
+                   id="courtCount"
+                   name="courtCount"
+                   min="1"
+                   max="50"
+                   value="@Model.Courts"
+                   required />
+        <button class="btn btn-primary btn-sm">Store courts</button>
+    </form>
+    <form asp-action="Archive" method="post"
+          onsubmit="return confirm('Archive tournament before clearing?');">
+        @Html.AntiForgeryToken()
+        <input name="name" class="form-control mb-1" placeholder="Arch. name" />
+        <button class="btn btn-info btn-sm">📦 Archive</button>
+    </form>
+
+    <form asp-action="DeleteLastRound" method="post"
+          onsubmit="return confirm('Really delete last round?');">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-warning btn-sm">⌦ Delete last round</button>
+    </form>
+
+    <form asp-action="Clear" method="post"
+          onsubmit="return confirmClear();">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-danger btn-sm">🧹 Clear</button>
+    </form>
+</div>
+
+<script>
+    function confirmClear() {
+        return confirm(
+            "Are you sure you want to clear all results and reset the tournament?\n\n" +
+            "This action cannot be undone!"
+        );
+    }
+</script>

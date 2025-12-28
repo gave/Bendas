@@ -1,0 +1,82 @@
+﻿@model IEnumerable<PlayerViewModel>
+
+@{
+    Layout = null; // pokud chceme čistou tiskovou stránku
+}
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8" />
+    <title>Pořadí hráčů</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+        }
+
+        th {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f3f4f6;
+        }
+
+        .bye {
+            color: #ef4444;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h2>Pořadí hráčů</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Jméno</th>
+                <th>Skóre</th>
+                <th>Body</th>
+                <th>Buchholz</th>
+                <th>Bye</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var player in Model.OrderByDescending(p => p.Score)
+                        .ThenByDescending(p => p.Buchholz)
+                        .Select((p, index) => new { Player = p, Rank = index + 1 }))
+            {
+                <tr>
+                    <td>@player.Rank</td>
+                    <td>@player.Player.Name</td>
+                    <td>@player.Player.Score</td>
+                    <td>@player.Player.PointsA:@player.Player.PointsB</td>
+                    <td>@player.Player.Buchholz</td>
+                    <td class="@(player.Player.HadBye ? "bye" : "")">
+                        @(player.Player.HadBye ? "Ano" : "-")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html>

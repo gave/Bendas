@@ -1,0 +1,135 @@
+﻿@model List<MatchViewModel>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8" />
+    <title>Zápasy po kolech</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f3f4f6;
+        }
+
+        .score {
+            font-weight: 700;
+        }
+
+        .points {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .pending {
+            color: #ef4444;
+            font-style: italic;
+        }
+
+        .round-title {
+            background-color: #60a5fa;
+            color: white;
+            font-weight: 700;
+        }
+
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+            .pagination a {
+                margin: 0 5px;
+                text-decoration: none;
+                color: #3b82f6;
+            }
+
+            .pagination .current {
+                font-weight: bold;
+                color: #111827;
+            }
+    </style>
+</head>
+<body>
+    <h2>Zápasy turnaje</h2>
+
+    @foreach (var roundGroup in Model.GroupBy(m => m.Round))
+    {
+        <table>
+            <thead>
+                <tr class="round-title">
+                    <th colspan="4">Kolo @roundGroup.Key</th>
+                </tr>
+                <tr>
+                    <th>Kurt</th>
+                    <th>Hráč A</th>
+                    <th>Skóre</th>
+                    <th>Hráč B</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var match in roundGroup)
+                {
+                    <tr>
+                        <td>@match.Court</td>
+                        <td>@match.PlayerA.Name</td>
+                        <td>
+                            @if (match.ScoreA.HasValue && match.ScoreB.HasValue)
+                            {
+                                <div class="score">@match.ScoreA : @match.ScoreB</div>
+                                <div class="points">@match.Points1A:@match.Points1B @match.Points2A:@match.Points2B</div>
+                            }
+                            else
+                            {
+                                <div class="pending">...............................</div>
+                            }
+                        </td>
+                        <td>@match.PlayerB?.Name</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="pagination">
+        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+        {
+            if (i == ViewBag.CurrentPage)
+            {
+                <span class="current">@i</span>
+            }
+            else
+            {
+                <a href="@Url.Action("PrintRounds", new { page = i })">@i</a>
+            }
+        }
+    </div>
+</body>
+</html>

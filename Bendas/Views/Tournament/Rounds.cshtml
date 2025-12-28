@@ -1,0 +1,108 @@
+﻿@model List<IGrouping<int, Match>>
+@{
+    ViewData["Title"] = "Rounds";
+}
+<style>
+    .score-badge {
+        display: inline-block;
+        background-color: #6b7280;
+        color: #f9fafb;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .winner {
+        color: #16a34a; 
+        font-weight: 700;
+    }
+
+    .loser {
+        color: #ef4444; 
+        font-weight: 600;
+    }
+
+    .draw {
+        color: #6b7280; 
+        font-weight: 600;
+    }
+
+    .points {
+        color: #f9fafb;
+        font-weight: 400;
+    }
+
+
+</style>
+<h2 class="mb-4">Rounds</h2>
+
+@foreach (var round in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">
+            Round @round.Key
+        </div>
+
+        <ul class="list-group list-group-flush">
+            @foreach (var match in round)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>Court <strong>@match.Court</strong></span>
+                    <span>
+                        <strong>@match.PlayerA.Name</strong>
+                        vs
+                        <strong>@match.PlayerB?.Name</strong>
+                    </span>
+
+                    @if (match.ScoreA == null && match.PlayerB != null)
+                    {
+                        <a class="btn btn-sm btn-success"
+                           asp-action="EnterResult"
+                           asp-route-matchId="@match.Id">
+                            Enter result
+                        </a>
+                    }
+                    else if (match.PlayerB != null)
+                    {
+                        var scoreAClass = match.ScoreA > match.ScoreB ? "winner" :
+                                    match.ScoreA < match.ScoreB ? "loser" : "draw";
+
+                        var scoreBClass = match.ScoreB > match.ScoreA ? "winner" :
+                                    match.ScoreB < match.ScoreA ? "loser" : "draw";
+
+                        <span class="score-badge">
+                            <span class="@scoreAClass">@match.ScoreA</span>
+                            -
+                            <span class="@scoreBClass">@match.ScoreB</span>
+                            (<span class="points">@match.Points1A:@match.Points1B @match.Points2A:@match.Points2B</span>)
+                        </span>
+                    }
+                    @if (match.Warnings.Any())
+                    {
+                        <ul style="color: darkorange; margin: 5px 0;">
+                            @foreach (var w in match.Warnings)
+                            {
+                                <li>⚠️ @w</li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@if (Model.Count == 0 || Model.All(g => g.All(m => m.ScoreA.HasValue && m.ScoreB.HasValue || m.PlayerB == null)))
+{
+    <a asp-action="Pairings" asp-route-round="@(Model.Count + 1)" class="btn btn-success">
+        ➕ Generate next round 
+    </a>
+}
+else
+{
+    <button class="btn btn-secondary" disabled>
+        ⚠️ Cannot generate next round – some matches not finished
+    </button>
+}
+

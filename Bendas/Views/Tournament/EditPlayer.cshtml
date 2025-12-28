@@ -1,0 +1,27 @@
+﻿@model Player
+
+<h2>Edit Player</h2>
+
+<form asp-action="EditPlayer" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div>
+        <label asp-for="Name"></label><br />
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" style="color:red"></span>
+    </div>
+
+    <br />
+
+    <button type="submit">Save</button>
+</form>
+
+<br />
+<a asp-action="Index">Back to standings</a>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

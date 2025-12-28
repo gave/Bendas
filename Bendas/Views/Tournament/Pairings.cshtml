@@ -1,0 +1,44 @@
+﻿@model List<Match>
+
+<h2>Round Pairings</h2>
+
+@foreach (var m in Model)
+{
+    <div style="margin-bottom:10px">
+        @if (m.PlayerB == null)
+        {
+            <strong>@m.PlayerA.Name</strong> <div>- BYE</div>
+        }
+        else
+        {
+            <strong>@m.PlayerA.Name</strong>
+            <div> vs</div>
+            <strong> @m.PlayerB.Name </strong>
+            @if (!m.IsFinished)
+        {
+            <div>|</div>
+            <a asp-action="EnterResult"
+               asp-route-matchId="@m.Id">
+                Enter result
+            </a>
+        }
+        else
+        {
+            <div>|</div>
+            <span>
+                Result: @m.ScoreA - @m.ScoreB
+            </span>
+        }
+        }
+
+        @if (m.Warnings.Any())
+        {
+            <ul style="color: darkorange; margin: 5px 0;">
+                @foreach (var w in m.Warnings)
+                {
+                    <li>⚠️ @w</li>
+                }
+            </ul>
+        }
+    </div>
+}

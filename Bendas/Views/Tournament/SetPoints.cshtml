@@ -1,0 +1,30 @@
+﻿@model Player
+
+<h2>Set Points</h2>
+
+<form asp-action="SetPoints" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <p>
+        <strong>@Model.Name</strong>
+    </p>
+
+    <div>
+        <label>Score</label><br />
+        <input type="number" name="score" value="@Model.Score" min="0" />
+    </div>
+
+    <br />
+
+    <div>
+        <label>Buchholz</label><br />
+        <input type="number" name="buchholz" value="@Model.Buchholz" min="0" />
+    </div>
+
+    <button type="submit">Save</button>
+</form>
+
+<br />
+<a asp-action="Index">Back to standings</a>
